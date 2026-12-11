@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>n8n: Connecting Tools, Workflows and AI</title>
+<meta name="claude:search" content="An interactive session guide for a two-hour hands-on n8n workshop. It explains why n8n is useful and how workflows, triggers, nodes and expressions work, then walks through three builds step by step with checklists and copy buttons. Styled like an n8n canvas with a dot grid, node diagrams and a pink accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: friendly senior teaching juniors; clear, practical, a little playful.
+   IDEA: the page behaves like an n8n editor canvas: dot grid, nodes, connectors, runs.
+   PICTURE: a live workflow in the hero that executes and prints a sample roast.
+   COLOUR and TYPE: n8n light palette (off-white, near-black, pink #FF91AC); Schibsted Grotesk + DM Mono for code.
+   LAYOUT: sticky section links, hanging-time agenda, tabbed builds with clickable node diagrams and checklists. */
+:root{color-scheme:light dark;
+--bg:light-dark(#FAFAFA,#141414);--ink:light-dark(#191919,#F1F1F1);--muted:light-dark(#5E5E5E,#A9A9A9);
+--line:light-dark(#D6D6D6,#353535);--card:light-dark(#FFFFFF,#1E1E1E);--sunk:light-dark(#F1F1F1,#232323);
+--dot:light-dark(#D6D6D6,#2F2F2F);--pink:#FF91AC;--pinksoft:light-dark(#FFE8EC,#3A0018);--pinkdeep:light-dark(#87003C,#FFBCCA);
+--ok:light-dark(#2E8B57,#4CC487);--code:light-dark(#F4F4F4,#191919)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
+a{color:var(--pinkdeep)}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0;font-weight:600;letter-spacing:-.02em}
+h2{font-size:clamp(30px,4vw,44px)}h3{font-size:22px;letter-spacing:-.01em}
+p{margin:0 0 12px}
+code,pre,.mono{font-family:'DM Mono',ui-monospace,monospace}
+code{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.88em;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.grid-bg{background-color:var(--bg);background-image:radial-gradient(circle,var(--dot) 1.4px,transparent 1.6px);background-size:24px 24px}
+.lead{font-size:19px;color:var(--muted);max-width:62ch}
+.hl{background:var(--pink);color:#191919;border-radius:8px;padding:0 10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:600 16px 'Schibsted Grotesk',sans-serif;cursor:pointer}
+.btn.pri{background:var(--pink);color:#191919;border-color:#191919}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--pinkdeep);outline-offset:2px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1.5px solid var(--ink);border-radius:999px;font:500 14px 'DM Mono',monospace;background:var(--card)}
+/* nav */
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .scroll{display:flex;gap:4px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto;white-space:nowrap;overflow-x:auto}
+nav.top a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:999px;font-weight:500;font-size:15px}
+nav.top a:hover{background:var(--sunk)}nav.top a.on{background:var(--ink);color:var(--bg)}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(38px,5vw,62px);font-weight:500;letter-spacing:-.035em;line-height:1.02}
+.tag{font-size:clamp(22px,2.6vw,30px);color:var(--muted);margin:16px 0 22px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.host{font-size:15px;color:var(--muted);margin:0 0 14px}
+.host b{color:var(--ink);font-size:17px}
+/* canvas */
+.canvas{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 50px -30px rgba(0,0,0,.35)}
+.cv-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.cv-title{font:500 14px 'DM Mono',monospace;color:var(--muted)}
+.flow{display:flex;align-items:flex-start;justify-content:space-between}
+.node{display:flex;flex-direction:column;align-items:center;gap:10px;width:96px;flex:none;text-align:center}
+.nb{position:relative;width:76px;height:76px;border:2px solid #A4A4A4;border-radius:14px;background:var(--card);display:grid;place-items:center;transition:border-color .3s,box-shadow .3s}
+.nb.trig{border-radius:38px 14px 14px 38px}
+.nb svg{width:32px;height:32px}
+.nb .tick{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:var(--ok);display:grid;place-items:center;transform:scale(0);transition:transform .25s}
+.nb .tick svg{width:13px;height:13px}
+.nb.run{border-color:var(--pink);box-shadow:0 0 0 6px var(--pinksoft)}
+.nb.done .tick{transform:scale(1)}
+.nl{font-size:13.5px;line-height:1.25;font-weight:600}.nl small{display:block;font:400 12px 'DM Mono',monospace;color:var(--muted)}
+.wire{flex:1;height:2px;background:#A4A4A4;margin-top:37px;position:relative;min-width:12px}
+.wire::after{content:"";position:absolute;right:-1px;top:-5px;border:6px solid transparent;border-left:8px solid #A4A4A4;border-right:0}
+.wire i{position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:var(--pink);opacity:0}
+.wire.go i{animation:travel .55s linear forwards}
+@keyframes travel{0%{left:0;opacity:1}100%{left:calc(100% - 10px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.wire.go i{animation:none}.nb,.nb .tick{transition:none}}
+.out{margin-top:20px;border-radius:14px;background:var(--sunk);padding:16px 18px;min-height:150px;font-size:15.5px;line-height:1.55}
+.out .in{font:400 13.5px 'DM Mono',monospace;color:var(--muted);margin-bottom:8px}
+.out .roast{white-space:pre-line}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+/* agenda */
+.agenda{list-style:none;margin:28px 0 0;padding:0;border-top:1.5px solid var(--ink)}
+.agenda li{display:grid;grid-template-columns:110px minmax(0,1fr) 80px;gap:16px;padding:16px 8px;border-bottom:1px solid var(--line);align-items:baseline;border-radius:10px}
+.agenda .t{font:500 22px 'DM Mono',monospace;white-space:nowrap}
+.agenda .d{font:400 14px 'DM Mono',monospace;color:var(--muted);text-align:right;white-space:nowrap}
+.agenda b{font-size:19px;font-weight:600}.agenda p{margin:4px 0 0;color:var(--muted)}
+.agenda .sn{display:none;margin-top:8px;padding:10px 12px;border-left:3px solid var(--pink);background:var(--pinksoft);color:var(--ink);font-size:15px;border-radius:0 8px 8px 0}
+body.presenter .agenda .sn{display:block}
+.agenda li.now{background:var(--pinksoft)}
+.clock{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.clock output{font:500 18px 'DM Mono',monospace}
+/* why */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:22px}
+.box.pinkb{background:var(--pinksoft);border-color:var(--pink)}
+.box ul{margin:8px 0 0;padding-left:20px}.box li{margin-bottom:6px}
+.reasons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.reasons .box h3{font-size:20px;margin-bottom:8px}
+/* concepts */
+.cgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;margin-top:28px;align-items:start}
+.chips{display:flex;flex-direction:column;gap:8px}
+.chip{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 17px 'Schibsted Grotesk',sans-serif;cursor:pointer;text-align:left}
+.chip .k{font:400 13px 'DM Mono',monospace;color:var(--muted);margin-left:auto}
+.chip[aria-selected=true]{border-color:#191919;background:var(--pink);color:#191919}.chip[aria-selected=true] .k{color:#191919}
+.cpanel{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:26px;position:sticky;top:84px}
+.cpanel h3{font-size:28px;margin-bottom:10px}
+.ex{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--sunk)}
+.ex .mono{font-size:14px}
+/* setup + steps */
+.prog{display:flex;align-items:center;gap:14px;margin:22px 0 8px}
+.bar{flex:1;height:10px;border-radius:99px;background:var(--sunk);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
+.prog output{font:500 15px 'DM Mono',monospace;white-space:nowrap}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:18px 0;border-bottom:1px solid var(--line);scroll-margin-top:90px}
+.step.flash{animation:fl 1.4s}
+@keyframes fl{0%{background:var(--pinksoft)}100%{background:transparent}}
+.step input{appearance:none;width:30px;height:30px;margin:2px 0 0;border:2px solid var(--ink);border-radius:8px;background:var(--card);cursor:pointer;display:grid;place-items:center}
+.step input:checked{background:var(--ok);border-color:var(--ok)}
+.step input:checked::after{content:"";width:9px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.step.ok h4{text-decoration:line-through;text-decoration-color:var(--muted)}
+.step h4{margin:0 0 6px;font-size:18.5px;font-weight:600;line-height:1.3}
+.step .nodetag{display:inline-block;font:500 12.5px 'DM Mono',monospace;padding:2px 9px;border-radius:99px;background:var(--sunk);border:1px solid var(--line);margin-left:8px;vertical-align:2px;white-space:nowrap}
+.step p,.step li{color:var(--ink)}.step ul{margin:6px 0 8px;padding-left:20px}.step li{margin-bottom:4px}
+.cb{position:relative;margin:10px 0}
+.cb pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:12px;padding:14px 16px;padding-right:86px;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.cb button{position:absolute;top:8px;right:8px;min-height:34px;padding:0 12px;border-radius:99px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:500 13px 'DM Mono',monospace;cursor:pointer}
+.cb button.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.tip{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--pinksoft);font-size:15px}
+/* builds */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 0}
+.tab{min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:600 16px 'Schibsted Grotesk',sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.bhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin:30px 0 10px}
+.bhead .lead{margin:8px 0 0}.bhead .pill{justify-self:start}
+.part{margin-top:30px}
+.part>h3{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.part>h3 span{font:400 14px 'DM Mono',monospace;color:var(--muted)}
+.mini{margin:16px 0 6px;padding:22px 18px 16px;border-radius:16px;border:1.5px solid var(--line);overflow-x:auto}
+.mini .flow{min-width:520px;justify-content:flex-start}
+.mini .wire{min-width:28px}
+.mini .node{cursor:pointer;background:none;border:0;padding:0;color:var(--ink);font:inherit}
+.mini .sub{display:flex;flex-direction:column;align-items:center;margin-left:-60px;margin-top:96px}
+.lvl{margin-top:26px}
+.imp{margin-top:14px;border:1.5px dashed var(--line);border-radius:14px;padding:4px 18px 10px;background:var(--card)}.imp ol{padding-left:20px}.imp li{margin-bottom:4px}.imp pre{max-height:320px;overflow:auto}
+.lvl ul{padding-left:20px}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;font-size:17.5px}
+details p{color:var(--muted)}
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.ideas div{padding:16px 18px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+.ideas b{display:block;margin-bottom:4px}
+footer{padding:30px max(5vw,16px) 50px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media(max-width:900px){.hero,.cgrid,.two{grid-template-columns:minmax(0,1fr)}.reasons,.ideas{grid-template-columns:minmax(0,1fr)}.cpanel{position:static}}
+@media(max-width:600px){.agenda li{grid-template-columns:minmax(0,1fr);gap:4px}.agenda .d{text-align:left}.bhead{grid-template-columns:minmax(0,1fr)}
+.node{width:70px}.nb{width:58px;height:58px}.nb svg{width:26px;height:26px}.wire{margin-top:28px}.nb.trig{border-radius:29px 12px 12px 29px}.nl{font-size:12px}.nl small{font-size:11px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-form" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+<symbol id="i-sheet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+<symbol id="i-rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1.4"/></symbol>
+<symbol id="i-ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M10 10h4v4h-4z"/></symbol>
+<symbol id="i-chain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
+<symbol id="i-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+</defs>
+</svg>
+
+<header class="band grid-bg" id="top">
+  <div class="wrap hero">
+    <div>
+      <p class="host"><b>Kaziranga House</b> guest session · Sat, 12 Dec 2026 · 6 PM onwards</p>
+      <h1><span class="hl">n8n:</span> Connecting Tools, Workflows and AI</h1>
+      <p class="tag">Build it once. Let it run.</p>
+      <div class="meta"><span class="pill">2 hours</span><span class="pill">Google Meet</span><span class="pill">3 live builds</span></div>
+      <p class="host">With <b>Kshitij Maheshwari</b>, Data Scientist at Scaler and Machine Learning TA, IIT-M BS</p>
+    </div>
+    <div class="canvas" aria-label="Demo workflow">
+      <div class="cv-head"><span class="cv-title">AI Roast Bot · build 03</span><button class="btn pri" id="runBtn" type="button">Execute workflow</button></div>
+      <div class="flow" id="heroFlow"></div>
+      <div class="out" id="heroOut" aria-live="polite"><div class="in">Press Execute workflow to watch a run.</div></div>
+      <p class="note">Sample input and output. Yours will roast your own spending.</p>
+    </div>
+  </div>
+</header>
+
+<nav class="top" aria-label="Sections"><div class="scroll" id="nav">
+  <a href="#agenda">Agenda</a><a href="#why">Why n8n</a><a href="#concepts">How it thinks</a><a href="#setup">Setup</a><a href="#builds">Builds</a><a href="#help">Fixes</a><a href="#next">What next</a>
+</div></nav>
+
+<main>
+<section class="band" id="agenda"><div class="wrap">
+  <h2>Two hours, three working automations</h2>
+  <p class="lead" style="margin-top:14px">We start with the fun one as a teaser, learn how n8n thinks, then build everything together. Times are IST.</p>
+  <div class="clock"><button class="btn" id="clockBtn" type="button">Start session clock</button><button class="btn" id="presBtn" type="button" aria-pressed="false">Show speaker notes</button><output id="clockOut"></output></div>
+  <ol class="agenda" id="agendaList"></ol>
+</div></section>
+
+<section class="band grid-bg" id="why"><div class="wrap">
+  <h2>Why n8n, and why now</h2>
+  <p class="lead" style="margin-top:14px">Most of the boring parts of college life are the same small steps repeated: check a site, copy a number, remind yourself, forward a link. n8n lets you draw those steps once as a workflow, then it runs them for you.</p>
+  <div class="two">
+    <div class="box"><h3>Without automation</h3><ul><li>Opening five sites every morning to look for internships</li><li>Writing expenses on random notes, forgetting fee deadlines</li><li>Copying data between Forms, Sheets and email by hand</li><li>Asking an AI chatbot the same kind of question every day</li></ul></div>
+    <div class="box pinkb"><h3>With an n8n workflow</h3><ul><li>New openings reach your inbox on their own</li><li>Every expense lands in a Sheet, with a reminder before it is due</li><li>Apps pass data to each other automatically</li><li>AI runs as one step inside your process, every time</li></ul></div>
+  </div>
+  <div class="reasons">
+    <div class="box"><h3>You can see it work</h3><p>Every step is a node on a canvas. Click any node after a run to see exactly what data went in and came out. Debugging is looking, not guessing.</p></div>
+    <div class="box"><h3>It speaks to everything</h3><p>Hundreds of built-in integrations (Gmail, Sheets, Notion, Slack, GitHub…), plus an HTTP Request node for any app with an API.</p></div>
+    <div class="box"><h3>Your Python still counts</h3><p>When drag-and-drop is not enough, the Code node runs JavaScript or Python. Low-code when you want, real code when you need it.</p></div>
+    <div class="box"><h3>AI is a node, not a tab</h3><p>Chat models, LLM chains and AI agents sit inside workflows. Today we plug in Groq, which serves open models like OpenAI's gpt-oss fast and free to start.</p></div>
+    <div class="box"><h3>Free to keep using</h3><p>The Community Edition is free to self-host. The Cloud trial gives 14 days of Pro features and 1,000 executions with no card, which is plenty for today.</p></div>
+    <div class="box"><h3>Fair pricing model</h3><p>n8n counts a whole workflow run as one execution, however many steps it has. Big workflows don't cost more than small ones.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="concepts"><div class="wrap">
+  <h2>How n8n thinks, in seven ideas</h2>
+  <p class="lead" style="margin-top:14px">Pick an idea to see what it means and where it shows up in today's builds.</p>
+  <div class="cgrid">
+    <div class="chips" role="tablist" aria-label="Concepts" id="chips"></div>
+    <div class="cpanel" role="tabpanel" id="cpanel" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="band grid-bg" id="setup"><div class="wrap">
+  <h2>Setup, before we build</h2>
+  <p class="lead" style="margin-top:14px">Ten minutes, done together. Use one personal Google account for everything; college accounts sometimes block third-party sign-ins.</p>
+  <div class="prog"><div class="bar"><i id="setupBar"></i></div><output id="setupCount"></output></div>
+  <ol class="steps" id="setupSteps"></ol>
+</div></section>
+
+<section class="band" id="builds"><div class="wrap">
+  <h2>The builds</h2>
+  <p class="lead" style="margin-top:14px">Tick steps as you go; your progress stays in this browser. Click any node in a diagram to jump to its step.</p>
+  <div class="tabs" role="tablist" aria-label="Builds" id="btabs"></div>
+  <div id="bpanel" role="tabpanel"></div>
+</div></section>
+
+<section class="band grid-bg" id="help"><div class="wrap">
+  <h2>When something breaks</h2>
+  <p class="lead" style="margin-top:14px">The usual suspects, and the fix for each.</p>
+  <div id="faq" style="margin-top:20px"></div>
+</div></section>
+
+<section class="band" id="next"><div class="wrap">
+  <h2>What to build next</h2>
+  <p class="lead" style="margin-top:14px">Same pieces, new problems. Pick one this week and post it in the house group.</p>
+  <div class="ideas" id="ideas"></div>
+  <div class="two">
+    <div class="box"><h3>Keep your work after the trial</h3><p>The trial ends after 14 days. Download your workflows before then: open a workflow, use the menu at the top right, and choose Download. n8n also gives you 90 days after the trial to download them.</p><p>To keep running for free, self-host the Community Edition (for example with Docker) and import the files.</p></div>
+    <div class="box"><h3>Useful links</h3><ul><li><a href="https://docs.n8n.io/">n8n docs</a></li><li><a href="https://n8n.io/workflows/">n8n workflow templates</a></li><li><a href="https://console.groq.com/docs/models">Groq models list</a></li><li><a href="https://www.google.com/alerts">Google Alerts</a></li></ul></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">Kaziranga House · n8n: Connecting Tools, Workflows and AI · 12 Dec 2026. Every build was test-run on n8n Cloud 3.0.6 on 11 Dec 2026; menus and Groq's model list can change.</div></footer>
+
+<script type="application/json" id="wf-json">{"logger": {"name": "Expense logger", "nodes": [{"parameters": {"formTitle": "Log an expense", "formFields": {"values": [{"fieldLabel": "Item", "requiredField": true}, {"fieldLabel": "Amount", "fieldType": "number", "requiredField": true}, {"fieldLabel": "Category", "fieldType": "dropdown", "fieldOptions": {"values": [{"option": "Food"}, {"option": "Travel"}, {"option": "Books & fees"}, {"option": "Fun"}, {"option": "Other"}]}, "requiredField": true}, {"fieldLabel": "Due date", "fieldType": "date"}, {"fieldLabel": "Paid", "fieldType": "dropdown", "fieldOptions": {"values": [{"option": "Yes"}, {"option": "No"}]}, "requiredField": true}]}, "options": {}}, "type": "n8n-nodes-base.formTrigger", "typeVersion": 2.8, "position": [0, 0], "name": "On form submission"}, {"parameters": {"operation": "append", "documentId": {"__rl": true, "value": "", "mode": "list", "cachedResultName": ""}, "sheetName": {"__rl": true, "value": "gid=0", "mode": "list", "cachedResultName": "Sheet1"}, "columns": {"mappingMode": "defineBelow", "value": {"Item": "={{ $json.Item }}", "Amount": "={{ $json.Amount }}", "Category": "={{ $json.Category }}", "Due date": "={{ $json['Due date'] }}", "Paid": "={{ $json.Paid }}", "Logged at": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}"}, "matchingColumns": [], "schema": [{"id": "Item", "displayName": "Item", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true}, {"id": "Amount", "displayName": "Amount", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true}, {"id": "Category", "displayName": "Category", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true}, {"id": "Due date", "displayName": "Due date", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true}, {"id": "Paid", "displayName": "Paid", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true}, {"id": "Logged at", "displayName": "Logged at", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true}], "attemptToConvertTypes": false, "convertFieldsToString": false}, "options": {}}, "type": "n8n-nodes-base.googleSheets", "typeVersion": 4.7, "position": [240, 0], "name": "Append row in sheet"}], "connections": {"On form submission": {"main": [[{"node": "Append row in sheet", "type": "main", "index": 0}]]}}, "settings": {"executionOrder": "v1", "timezone": "Asia/Kolkata"}}, "reminder": {"name": "Due-date reminder", "nodes": [{"parameters": {"rule": {"interval": [{"field": "days", "triggerAtHour": 8}]}}, "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.4, "position": [0, 0], "name": "Schedule Trigger"}, {"parameters": {"documentId": {"__rl": true, "value": "", "mode": "list", "cachedResultName": ""}, "sheetName": {"__rl": true, "value": "gid=0", "mode": "list", "cachedResultName": "Sheet1"}, "options": {}}, "type": "n8n-nodes-base.googleSheets", "typeVersion": 4.7, "position": [220, 0], "name": "Get row(s) in sheet"}, {"parameters": {"conditions": {"options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2}, "conditions": [{"id": "c1", "leftValue": "={{ $json.Paid }}", "rightValue": "No", "operator": {"type": "string", "operation": "equals"}}, {"id": "c2", "leftValue": "={{ $json['Due date'] }}", "rightValue": "", "operator": {"type": "string", "operation": "notEmpty", "singleValue": true}}, {"id": "c3", "leftValue": "={{ $json['Due date'] }}", "rightValue": "={{ $now.plus({ days: 2 }) }}", "operator": {"type": "dateTime", "operation": "beforeOrEquals"}}], "combinator": "and"}, "looseTypeValidation": true, "options": {}}, "type": "n8n-nodes-base.filter", "typeVersion": 2.4, "position": [440, 0], "name": "Filter"}, {"parameters": {"sendTo": "YOUR_EMAIL@gmail.com", "subject": "=Due soon: {{ $json.Item }} (₹{{ $json.Amount }})", "emailType": "text", "message": "=Heads up! {{ $json.Item }} for ₹{{ $json.Amount }} is due on {{ $json['Due date'] }}.\nMark it Paid in your Expense Tracker sheet once it's done.", "options": {"appendAttribution": false}}, "type": "n8n-nodes-base.gmail", "typeVersion": 2.2, "position": [660, 0], "name": "Send a message"}], "connections": {"Schedule Trigger": {"main": [[{"node": "Get row(s) in sheet", "type": "main", "index": 0}]]}, "Get row(s) in sheet": {"main": [[{"node": "Filter", "type": "main", "index": 0}]]}, "Filter": {"main": [[{"node": "Send a message", "type": "main", "index": 0}]]}}, "settings": {"executionOrder": "v1", "timezone": "Asia/Kolkata"}}, "radar": {"name": "Opportunity radar", "nodes": [{"parameters": {"pollTimes": {"item": [{"mode": "everyHour"}]}, "feedUrl": "https://news.google.com/rss/search?q=(internship+OR+hackathon)+(%22data+science%22+OR+AI)+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en"}, "type": "n8n-nodes-base.rssFeedReadTrigger", "typeVersion": 1, "position": [0, 0], "name": "RSS Feed Trigger"}, {"parameters": {"promptType": "define", "text": "=You screen news and listings for a college student who knows Python and is interested in data science and AI. Treat every item as real and current; don't judge whether the date seems in the future.\n\nTitle: {{ $json.title }}\nSnippet: {{ $json.contentSnippet }}\n\nReply in exactly two lines.\nLine 1: YES if the item announces or invites people to an internship, job, hackathon, competition, scholarship, workshop or event that a student could apply to or attend. NO if it is general news.\nLine 2: one plain sentence saying what it is and who it is for.", "batching": {}}, "type": "@n8n/n8n-nodes-langchain.chainLlm", "typeVersion": 1.9, "position": [220, 0], "name": "Basic LLM Chain"}, {"parameters": {"model": "openai/gpt-oss-20b", "options": {}}, "type": "@n8n/n8n-nodes-langchain.lmChatGroq", "typeVersion": 1, "position": [220, 220], "name": "Groq Chat Model"}, {"parameters": {"conditions": {"options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2}, "conditions": [{"id": "y1", "leftValue": "={{ $json.text.trim() }}", "rightValue": "YES", "operator": {"type": "string", "operation": "startsWith"}}], "combinator": "and"}, "options": {}}, "type": "n8n-nodes-base.filter", "typeVersion": 2.4, "position": [520, 0], "name": "Filter"}, {"parameters": {"sendTo": "YOUR_EMAIL@gmail.com", "subject": "=New opportunity: {{ $('RSS Feed Trigger').item.json.title.replace(/<[^>]+>/g, '') }}", "emailType": "html", "message": "=<p>{{ $json.text.split('\\n').slice(1).join(' ') }}<\/p>\n<p><a href=\"{{ $('RSS Feed Trigger').item.json.link }}\">Open it<\/a><\/p>", "options": {"appendAttribution": false}}, "type": "n8n-nodes-base.gmail", "typeVersion": 2.2, "position": [740, 0], "name": "Send a message"}], "connections": {"RSS Feed Trigger": {"main": [[{"node": "Basic LLM Chain", "type": "main", "index": 0}]]}, "Groq Chat Model": {"ai_languageModel": [[{"node": "Basic LLM Chain", "type": "ai_languageModel", "index": 0}]]}, "Basic LLM Chain": {"main": [[{"node": "Filter", "type": "main", "index": 0}]]}, "Filter": {"main": [[{"node": "Send a message", "type": "main", "index": 0}]]}}, "settings": {"executionOrder": "v1", "timezone": "Asia/Kolkata"}}, "roast": {"name": "AI Roast Bot", "nodes": [{"parameters": {"formTitle": "Roast my spending", "formDescription": "Be honest. The bot will not be kind.", "formFields": {"values": [{"fieldLabel": "Your name", "requiredField": true}, {"fieldLabel": "What did you spend on today?", "fieldType": "textarea", "requiredField": true}, {"fieldLabel": "Total spent today", "fieldType": "number", "requiredField": true}, {"fieldLabel": "Your email", "fieldType": "email", "requiredField": true}]}, "options": {}}, "type": "n8n-nodes-base.formTrigger", "typeVersion": 2.8, "position": [0, 0], "name": "On form submission"}, {"parameters": {"promptType": "define", "text": "=You are a witty Indian college senior roasting a junior's spending. Be funny and sharp, but kind underneath: no jokes about looks, family, caste, religion, gender or how much money someone's family has. A little Hinglish is fine.\n\nName: {{ $json['Your name'] }}\nSpent today: ₹{{ $json['Total spent today'] }}\nOn: {{ $json['What did you spend on today?'] }}\n\nWrite exactly 4 short roast lines about their actual purchases. Then one final line that starts with \"Real talk:\" and gives one useful money tip based on what they bought. No hashtags, no emojis.", "batching": {}}, "type": "@n8n/n8n-nodes-langchain.chainLlm", "typeVersion": 1.9, "position": [220, 0], "name": "Basic LLM Chain"}, {"parameters": {"model": "openai/gpt-oss-120b", "options": {"temperature": 0.9}}, "type": "@n8n/n8n-nodes-langchain.lmChatGroq", "typeVersion": 1, "position": [220, 220], "name": "Groq Chat Model"}, {"parameters": {"sendTo": "={{ $('On form submission').item.json['Your email'] }}", "subject": "=Your spending roast is ready, {{ $('On form submission').item.json['Your name'] }}", "emailType": "text", "message": "={{ $json.text }}", "options": {"appendAttribution": false}}, "type": "n8n-nodes-base.gmail", "typeVersion": 2.2, "position": [520, 0], "name": "Send a message"}, {"parameters": {"operation": "completion", "respondWith": "showText", "responseText": "=<h2>Verdict for {{ $('On form submission').item.json['Your name'] }}<\/h2>\n<p style=\"white-space: pre-line\">{{ $('Basic LLM Chain').item.json.text }}<\/p>\n<p>A copy is in your inbox.<\/p>"}, "type": "n8n-nodes-base.form", "typeVersion": 2.6, "position": [740, 0], "name": "Form"}], "connections": {"On form submission": {"main": [[{"node": "Basic LLM Chain", "type": "main", "index": 0}]]}, "Groq Chat Model": {"ai_languageModel": [[{"node": "Basic LLM Chain", "type": "ai_languageModel", "index": 0}]]}, "Basic LLM Chain": {"main": [[{"node": "Send a message", "type": "main", "index": 0}]]}, "Send a message": {"main": [[{"node": "Form", "type": "main", "index": 0}]]}}, "settings": {"executionOrder": "v1", "timezone": "Asia/Kolkata"}}}</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store={};try{store=JSON.parse(localStorage.getItem('n8n-kh-session')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('n8n-kh-session',JSON.stringify(store))}catch(e){}};
+const ico=(id)=>`<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const nodeHTML=(n,tag='div',attrs='')=>`<${tag} class="node" ${attrs}><div class="nb${n.trig?' trig':''}" data-k="${n.k||''}">${ico(n.i)}<span class="tick">${ico('check')}</span></div><div class="nl">${n.l}${n.s?`<small>${n.s}</small>`:''}</div></${tag}>`;
+const flowHTML=(nodes,tag,attrs)=>nodes.map((n,i)=>(i?'<div class="wire"><i></i></div>':'')+nodeHTML(n,tag,attrs?attrs(n):'')).join('');
+
+/* hero run */
+const heroNodes=[{i:'form',l:'Form',s:'trigger',trig:1},{i:'chain',l:'LLM Chain',s:'+ Groq'},{i:'mail',l:'Gmail',s:'send'},{i:'done',l:'Form ending',s:'show'}];
+$('#heroFlow').innerHTML=flowHTML(heroNodes);
+const roast=`₹90 on a cab to the college gate. The gate. You paid surge pricing to skip a six-minute walk.
+Three Maggi packets and a ₹180 cold coffee: a balanced diet, if the balance is sodium and regret.
+Your wallet filed a complaint and the hostel WiFi is the only witness.
+At this rate your savings account is a decorative item.
+Real talk: walk the short trips and move that ₹90 a day into a recurring deposit. That is about ₹2,700 a month.`;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let running=false;
+$('#runBtn').addEventListener('click',()=>{
+  if(running)return;running=true;
+  const nbs=[...document.querySelectorAll('#heroFlow .nb')],ws=[...document.querySelectorAll('#heroFlow .wire')];
+  nbs.forEach(n=>n.classList.remove('run','done'));ws.forEach(w=>w.classList.remove('go'));
+  const out=$('#heroOut');
+  out.innerHTML='<div class="in">Input: Maggi ×3, cold coffee ₹180, cab to the gate ₹90 · total ₹342</div><div class="roast" id="rt"></div>';
+  const step=reduce?0:700;let i=0;
+  const tickNext=()=>{
+    if(i>0)nbs[i-1].classList.replace('run','done');
+    if(i<nbs.length){nbs[i].classList.add('run');if(i<ws.length)setTimeout(()=>ws[i-0]&&ws[i].classList.add('go'),step*0.4);i++;setTimeout(tickNext,step);}
+    else{typeOut();}
+  };
+  const typeOut=()=>{const el=$('#rt');if(reduce){el.textContent=roast;running=false;return}let k=0;const t=setInterval(()=>{k+=3;el.textContent=roast.slice(0,k);if(k>=roast.length){clearInterval(t);running=false}},16)};
+  tickNext();
+});
+
+/* agenda */
+const agenda=[
+ [5,'Welcome and the teaser','Live demo of the finished AI Roast Bot. Someone volunteers their spending.','Open the roast form, share screen, ask the chat for a brave volunteer. Promise they all build it tonight.'],
+ [10,'Why automate, why n8n','Repeated steps, what a workflow is, where n8n fits next to Zapier, Make and plain Python scripts.','Ask: what do you check every single day? Collect three answers in chat and map one to trigger, steps, output.'],
+ [10,'How n8n thinks','Triggers, nodes, items as JSON, expressions, credentials, test vs publish.','Items are a list of Python dicts. Expressions are f-strings. Land those two analogies.'],
+ [10,'Setup together','n8n Cloud trial, a Groq API key, the Google Sheet.','Wait until most of the chat says done. Pair stragglers with someone who finished.'],
+ [25,'Build 01: Expense & deadline tracker','A form that logs to Google Sheets, plus a daily reminder for unpaid dues.','Build Part A live, slowly. Part B: let them try the Filter themselves for 3 minutes before showing.'],
+ [20,'Build 02: Internship & event alerts','Google News feed, Groq judges relevance, Gmail delivers.','Ask each student to put their own interests in the search; it makes the output personal.'],
+ [25,'Build 03: AI Roast Bot','Form in, Groq roast out, emailed and shown on screen.','Let people tweak the prompt personality: strict mom, Bollywood villain, cricket commentator.'],
+ [5,'Roast-off','Publish, drop your form link in the Meet chat, roast each other.','Pick the best roast by chat vote. Keep it kind.'],
+ [10,'What next and Q&A','Keeping workflows after the trial, ideas to build this week.','Share this page link in the chat again before ending.']];
+const toT=m=>{const h=18+Math.floor(m/60),mm=m%60;return `${h>12?h-12:h}:${String(mm).padStart(2,'0')}`};
+let acc=0;
+$('#agendaList').innerHTML=agenda.map((a,ix)=>{const s=acc;acc+=a[0];return `<li data-s="${s}" data-e="${acc}"><span class="t">${toT(s)}</span><div><b>${a[1]}</b><p>${a[2]}</p><div class="sn">${a[3]}</div></div><span class="d">${a[0]} min</span></li>`}).join('');
+const setPres=on=>{document.body.classList.toggle('presenter',on);$('#presBtn').setAttribute('aria-pressed',on);$('#presBtn').textContent=on?'Hide speaker notes':'Show speaker notes'};
+setPres(!!store.pres);
+$('#presBtn').addEventListener('click',()=>{store.pres=!store.pres;save();setPres(store.pres)});
+let clockT=null;
+const tickClock=()=>{if(!store.clock)return;const m=(Date.now()-store.clock)/60000;
+  document.querySelectorAll('#agendaList li').forEach(li=>li.classList.toggle('now',m>=+li.dataset.s&&m<+li.dataset.e));
+  const mm=Math.floor(m),ss=Math.floor((m-mm)*60);$('#clockOut').textContent=m>=120?'Session time is up':`${mm}:${String(ss).padStart(2,'0')} elapsed of 120:00`;};
+const startClock=()=>{clearInterval(clockT);tickClock();clockT=setInterval(tickClock,1000);$('#clockBtn').textContent='Reset clock'};
+$('#clockBtn').addEventListener('click',()=>{if(store.clock){store.clock=null;save();clearInterval(clockT);$('#clockOut').textContent='';$('#clockBtn').textContent='Start session clock';document.querySelectorAll('#agendaList li').forEach(li=>li.classList.remove('now'))}else{store.clock=Date.now();save();startClock()}});
+if(store.clock)startClock();
+
+/* concepts */
+const concepts=[
+ ['Workflow','the whole thing','A workflow is the full picture on the canvas: what starts it, every step, and where the result goes. One run of it is called an <b>execution</b>.','All three builds are workflows. Build 01 is actually two: one logs, one reminds.'],
+ ['Trigger','what starts it','Every workflow begins with a trigger node: a form submission, a schedule, a new RSS item, a new email, a webhook call. No trigger, no automatic run.','<span class="mono">On form submission</span> (builds 01, 03), <span class="mono">Schedule Trigger</span> at 8 AM (build 01 part B), <span class="mono">RSS Feed Trigger</span> every hour (build 02).'],
+ ['Node','one step','Each box is a node that does one job: read a sheet, filter rows, send an email, call an AI model. Nodes connect left to right and pass data along the wire.','Google Sheets, Filter, Gmail, Basic LLM Chain, n8n Form.'],
+ ['Items','data as JSON','Data moves as a list of <b>items</b>, and each item is a JSON object. If you know Python: it is a list of dicts. A node usually runs once per item.','Get rows from a sheet with 5 rows and you get 5 items. Gmail then sends 5 emails, one per item.'],
+ ['Expressions','{{ }} like f-strings','Anything inside <code>{{ }}</code> is evaluated, like a Python f-string. <code>$json</code> is the current item. Drag a field from the input panel and n8n writes the expression for you.','<span class="mono">{{ $json.Item }}</span> reads the Item field. <span class="mono">{{ $(\'On form submission\').item.json[\'Your email\'] }}</span> reaches back to an earlier node.'],
+ ['Credentials','saved logins','Logins and API keys are saved once as credentials and reused by any node. They stay encrypted in your n8n account, never inside the workflow.','Your Groq API key, and a Google sign-in for Gmail and Sheets.'],
+ ['Test vs Publish','safe to try','<b>Execute</b> (bottom of the canvas) runs it once so you can inspect every node. <b>Publish</b> makes it live: schedules start firing and forms get a permanent production URL. Save alone does not go live.','We test every build first, then publish so it keeps running after the session.']];
+let cSel=0;
+const drawC=()=>{$('#chips').innerHTML=concepts.map((c,i)=>`<button class="chip" role="tab" aria-selected="${i===cSel}" data-i="${i}" id="chip${i}">${c[0]}<span class="k">${c[1].replace(/[{}]/g,m=>m)}</span></button>`).join('');
+ const c=concepts[cSel];$('#cpanel').innerHTML=`<h3>${c[0]}</h3><p>${c[2]}</p><div class="ex"><b>In today's builds</b><p style="margin:6px 0 0">${c[3]}</p></div>`;$('#cpanel').setAttribute('aria-labelledby','chip'+cSel)};
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cSel=+b.dataset.i;drawC();$('#chip'+cSel).focus()});
+$('#chips').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();cSel=(cSel+(e.key==='ArrowDown'?1:concepts.length-1))%concepts.length;drawC();$('#chip'+cSel).focus()});
+drawC();
+
+/* step renderer */
+const codeBlock=c=>`<div class="cb"><pre>${esc(c)}</pre><button type="button" data-copy>Copy</button></div>`;
+const stepHTML=(s,id)=>`<li class="step${store[id]?' ok':''}" id="${id}"><input type="checkbox" aria-label="Done: ${esc(s.t)}" data-id="${id}" ${store[id]?'checked':''}><div><h4>${s.t}${s.n?`<span class="nodetag">${s.n}</span>`:''}</h4>${s.d||''}${(s.c||[]).map(codeBlock).join('')}${s.tip?`<p class="tip">${s.tip}</p>`:''}</div></li>`;
+
+const WF=JSON.parse(document.getElementById('wf-json').textContent);
+const WFN={"logger": "After pasting: open the Google Sheets node, connect your Google account and pick your Expense Tracker sheet from the list.", "reminder": "After pasting: pick your Expense Tracker sheet in the Sheets node, connect Gmail, and replace YOUR_EMAIL@gmail.com with your address.", "radar": "After pasting: connect Groq and Gmail, replace YOUR_EMAIL@gmail.com, and swap in your own feed URL if you like.", "roast": "After pasting: connect Groq and Gmail. Nothing else to change; the email goes to whoever fills the form."};
+const impHTML=k=>k?`<details class="imp"><summary>Stuck? Import the finished workflow</summary><ol><li>Copy the JSON below.</li><li>In n8n: + → New workflow, click the empty canvas and press Ctrl+V (Cmd+V on Mac).</li><li>If a box asks "Pasting this from an AI tool?", click <b>Skip</b>.</li><li>${WFN[k]}</li></ol>${codeBlock(JSON.stringify(WF[k],null,2))}</details>`:'';
+/* setup */
+const setup=[
+ {t:'Start an n8n Cloud trial',d:'<p>Go to <a href="https://n8n.io/">n8n.io</a> and choose Get started. Pick a workspace name; it becomes your address, like <code>yourname.app.n8n.cloud</code>. The trial is 14 days and 1,000 executions, with no card. After you open your instance you land on an AI chat screen; workflows live under <b>Overview</b> in the left sidebar.</p>'},
+ {t:'Get a free Groq API key',d:'<p>Open <a href="https://console.groq.com/keys">console.groq.com/keys</a>, sign in with Google, choose Create API Key and copy it. Groq shows it only once, so keep it handy for the next step.</p>',tip:'Treat the key like a password. Never paste it in the Meet chat.'},
+ {t:'Save the Groq key as an n8n credential',d:'<p>Click the <b>+</b> at the top of the left sidebar → <b>New credential</b> → search <b>Groq</b> → Continue. Paste the key into <b>API Key</b> and click Save.</p><p>You can also skip this now: the first Groq Chat Model node you add shows a <b>Connect to Groq</b> button that opens the same form.</p>'},
+ {t:'Create the Google Sheet for build 01',d:'<p>Make a new Google Sheet (a quick way is typing <code>sheets.new</code> in the address bar) and name it <b>Expense Tracker</b>. In row 1 type these six headers, one per column, exactly as written:</p>',c:['Item\tAmount\tCategory\tDue date\tPaid\tLogged at'],tip:'Copy the line above and paste it into cell A1: the tabs split it across the six columns.'},
+ {t:'Know how Google sign-in works here',d:'<p>You don\'t set up Google now. A Gmail or Sheets node shows a <b>Sign in with Google</b> button the first time; click it and pick your account. Gmail and Sheets each get their <b>own</b> credential, so you sign in once for each. Use the same personal Google account both times.</p>'}];
+const drawSetup=()=>{$('#setupSteps').innerHTML=setup.map((s,i)=>stepHTML(s,'su'+i)).join('');progSetup()};
+const progSetup=()=>{const d=setup.filter((s,i)=>store['su'+i]).length;$('#setupBar').style.width=(d/setup.length*100)+'%';$('#setupCount').textContent=`${d} of ${setup.length} done`};
+drawSetup();
+
+/* builds */
+const NEWWF='<p>From the left sidebar click <b>+</b> → <b>New workflow</b>, then rename it by clicking "My workflow" at the top.</p>';
+const B=[
+{id:'b1',tab:'01 · Expense tracker',title:'Expense & deadline tracker',time:'25 min',lead:'Log any expense from your phone in ten seconds, keep it all in a Google Sheet, and get an email two days before an unpaid fee or bill is due.',
+ parts:[
+ {h:'Part A: Log it',sub:'form → sheet',json:'logger',nodes:[{i:'form',l:'Form',s:'trigger',trig:1,k:'a1'},{i:'sheet',l:'Sheets',s:'append row',k:'a3'}],
+  steps:[
+  {k:'a1',t:'Create the workflow and add a form trigger',n:'n8n Form',d:NEWWF+'<p>Name it <b>Expense logger</b>. Click <b>Add first step…</b> → search <b>n8n Form</b> → <b>On new n8n Form event</b>. On the canvas the node is called "On form submission". Set Form Title to <code>Log an expense</code>.</p>'},
+  {k:'a2',t:'Add the form fields',n:'n8n Form',d:'<p>Click <b>Add Form Element</b> once per field. Type the Label, pick the Element Type, and for required ones use <b>Add Attributes → Required Field</b>. Labels become the data keys, so spell them exactly like this:</p><ul><li><b>Item</b>: Text Input, required</li><li><b>Amount</b>: Number, required</li><li><b>Category</b>: Dropdown with options Food, Travel, Books & fees, Fun, Other</li><li><b>Due date</b>: Date, not required (only for bills or fees not paid yet)</li><li><b>Paid</b>: Dropdown with options Yes, No</li></ul>'},
+  {k:'a3',t:'Append each submission to the sheet',n:'Google Sheets',d:'<p>Click the <b>+</b> after the form → search <b>Google Sheets</b> → <b>Append row in sheet</b>. Credential: <b>Sign in with Google</b>. Document: From list → Expense Tracker. Sheet: Sheet1. Mapping Column Mode: <b>Map Each Column Manually</b>, then fill each column:</p>',c:["Item       {{ $json.Item }}\nAmount     {{ $json.Amount }}\nCategory   {{ $json.Category }}\nDue date   {{ $json['Due date'] }}\nPaid       {{ $json.Paid }}\nLogged at  {{ $now.toFormat('yyyy-MM-dd HH:mm') }}"],tip:'Faster than typing: submit the form once, then drag fields from the input panel on the left into each box.'},
+  {k:'a4',t:'Set the timezone',d:'<p>Click the <b>…</b> next to the workflow name → <b>Settings</b> → Timezone → <b>Asia/Kolkata</b> → Save. Now "Logged at" shows Indian time.</p>'},
+  {k:'a5',t:'Test, then publish',d:'<p>Click <b>Execute</b> at the bottom of the canvas. The test form opens in a new tab (if it doesn\'t, open the form node and copy the <b>Test URL</b>). Submit one expense and watch the new row appear in your sheet. Then click <b>Publish</b> at the top right, open the form node, switch to <b>Production URL</b> and save that link to your phone\'s home screen.</p>'}]},
+ {h:'Part B: Remind me',sub:'every morning at 8',json:'reminder',nodes:[{i:'clock',l:'Schedule',s:'8:00 AM',trig:1,k:'b1'},{i:'sheet',l:'Sheets',s:'get rows',k:'b2'},{i:'filter',l:'Filter',s:'due soon',k:'b3'},{i:'mail',l:'Gmail',s:'send',k:'b4'}],
+  steps:[
+  {k:'b1',t:'New workflow with a daily schedule',n:'Schedule Trigger',d:NEWWF+'<p>Name it <b>Due-date reminder</b>. First step: <b>Schedule Trigger</b>. Trigger Interval: Days, Days Between Triggers: 1, Trigger at Hour: 8am. Set the timezone to Asia/Kolkata as in Part A.</p>'},
+  {k:'b2',t:'Read every row',n:'Google Sheets',d:'<p>Add <b>Google Sheets</b> → <b>Get row(s) in sheet</b>, same document and sheet, no filters. Your Sheets credential is picked automatically. Each row becomes one item.</p>'},
+  {k:'b3',t:'Keep only unpaid things due within 2 days',n:'Filter',d:'<p>Add a <b>Filter</b> node with three conditions joined by AND. Pick each operator from the dropdown next to the value, and turn on <b>Convert types where required</b>.</p>',c:["1. {{ $json.Paid }}          String → is equal to        No\n2. {{ $json['Due date'] }}  String → is not empty\n3. {{ $json['Due date'] }}  Date & Time → is before or equal to   {{ $now.plus({ days: 2 }) }}"],tip:'Before showing this, give everyone three minutes to try the Filter on their own.'},
+  {k:'b4',t:'Email yourself the reminder',n:'Gmail',d:'<p>Add <b>Gmail</b> → <b>Send a message</b>. Credential: <b>Sign in with Google</b> (Gmail needs its own sign-in). To: your email. Email Type: Text. Under Options → Add Option → <b>Append n8n Attribution</b>, switch it off to drop the "sent with n8n" footer.</p>',c:["Subject:  Due soon: {{ $json.Item }} (₹{{ $json.Amount }})","Message:  Heads up! {{ $json.Item }} for ₹{{ $json.Amount }} is due on {{ $json['Due date'] }}.\nMark it Paid in your Expense Tracker sheet once it's done."]},
+  {k:'b5',t:'Test with a fake bill, then publish',d:'<p>Log something through your form with Paid = No and a due date of tomorrow. Click <b>Execute</b> and check your inbox. Works? <b>Publish</b>.</p>'}]}],
+ lvl:['Every Monday, use a <b>Summarize</b> node to total Amount by Category and email yourself the week','Add a Groq step that writes one line of honest commentary on your week','Try a Code node in Python to compute your daily average spend']},
+{id:'b2',tab:'02 · Opportunity alerts',title:'Internship & event alerts',time:'20 min',lead:'A personal radar: every hour n8n checks a Google News search for new internships and hackathons, Groq decides if each one is worth your time, and the good ones reach your inbox with a one-line summary.',
+ parts:[
+ {h:'Your opportunity radar',sub:'feed → AI judge → inbox',json:'radar',nodes:[{i:'rss',l:'RSS Feed',s:'every hour',trig:1,k:'c2'},{i:'chain',l:'LLM Chain',s:'+ Groq',k:'c4'},{i:'filter',l:'Filter',s:'YES only',k:'c6'},{i:'mail',l:'Gmail',s:'send',k:'c7'}],
+  steps:[
+  {k:'c1',t:'Build your feed URL',d:'<p>Google News turns any search into an RSS feed. Start from this one and change the words inside <code>q=</code> to your interests (use <code>+</code> for spaces). <code>when:7d</code> keeps it to the last week.</p>',c:['https://news.google.com/rss/search?q=(internship+OR+hackathon)+(%22data+science%22+OR+AI)+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en'],tip:'Alternative: a Google Alert (google.com/alerts → Show options → Deliver to: RSS feed) also gives a feed URL, but a new alert can take days to collect results. The news search works instantly.'},
+  {k:'c2',t:'Start a workflow with the RSS Feed Trigger',n:'RSS Feed Trigger',d:NEWWF+'<p>Name it <b>Opportunity radar</b>. First step: <b>RSS Feed Trigger</b>. Poll Times: Mode <b>Every Hour</b>. Feed URL: paste your URL. Once published, it only fires for items it has not seen before.</p>'},
+  {k:'c3',t:'Pull a sample item',n:'RSS Feed Trigger',d:'<p>Click <b>Fetch Test Event</b>. Switch the output to JSON and look at <code>title</code>, <code>link</code> and <code>contentSnippet</code>. Those are the fields we use next.</p>'},
+  {k:'c4',t:'Let Groq judge each item',n:'Basic LLM Chain',d:'<p>Add <b>Basic LLM Chain</b>. Source for Prompt: <b>Define below</b>. Paste this prompt:</p>',c:["You screen news and listings for a college student who knows Python and is interested in data science and AI. Treat every item as real and current; don't judge whether the date seems in the future.\n\nTitle: {{ $json.title }}\nSnippet: {{ $json.contentSnippet }}\n\nReply in exactly two lines.\nLine 1: YES if the item announces or invites people to an internship, job, hackathon, competition, scholarship, workshop or event that a student could apply to or attend. NO if it is general news.\nLine 2: one plain sentence saying what it is and who it is for."],tip:'Why the "treat every item as real" line: in testing, the model called a 2027 hackathon "fictional" because its training data is older. Telling it not to judge dates fixed it.'},
+  {k:'c5',t:'Plug in the Groq model',n:'Groq Chat Model',d:'<p>Under the chain, click the <b>Model</b> + → <b>Groq Chat Model</b>. Pick your Groq credential and the model <code>openai/gpt-oss-20b</code>: fast, and plenty for a yes/no job.</p>',tip:'Groq\'s list changes. If a model in these steps is missing from your dropdown, pick another <code>openai/gpt-oss</code> or <code>qwen</code> model.'},
+  {k:'c6',t:'Keep only the YES items',n:'Filter',d:'<p>Add a <b>Filter</b> with one String condition, <b>starts with</b>:</p>',c:['{{ $json.text.trim() }}   starts with   YES']},
+  {k:'c7',t:'Send the alert email',n:'Gmail',d:'<p>Add <b>Gmail</b> → <b>Send a message</b> to yourself, Email Type: <b>HTML</b>, and switch off Append n8n Attribution under Options. The LLM chain\'s output replaced the feed fields, so we reach back to the trigger by name for the title and link.</p>',c:["Subject:  New opportunity: {{ $('RSS Feed Trigger').item.json.title.replace(/<[^>]+>/g, '') }}","Message:  <p>{{ $json.text.split('\\n').slice(1).join(' ') }}</p>\n<p><a href=\"{{ $('RSS Feed Trigger').item.json.link }}\">Open it</a></p>"]},
+  {k:'c8',t:'Test and publish',d:'<p>Click <b>Execute</b> to run on the sample item. If the model said NO, the Filter stops there, which is correct: open the chain node to read why, or broaden your search. Then <b>Publish</b> and it checks every hour on its own.</p>'}]}],
+ lvl:['Add more RSS triggers for other searches (scholarships, your dream company)','Ask Groq for a relevance score out of 10 and only email 7 and above','Send a single digest at 9 PM instead of one email per item, using Aggregate']},
+{id:'b3',tab:'03 · AI Roast Bot',title:'AI Roast Bot',time:'25 min',lead:'The fun one. Tell it what you spent today and it roasts you back, on screen and by email, then sneaks in one genuinely useful money tip.',
+ parts:[
+ {h:'Roast my spending',sub:'form → Groq → Gmail → result page',json:'roast',nodes:[{i:'form',l:'Form',s:'trigger',trig:1,k:'d1'},{i:'chain',l:'LLM Chain',s:'+ Groq',k:'d2'},{i:'mail',l:'Gmail',s:'send',k:'d4'},{i:'done',l:'Form ending',s:'show roast',k:'d5'}],
+  steps:[
+  {k:'d1',t:'Form trigger with four fields',n:'n8n Form',d:NEWWF+'<p>Name it <b>AI Roast Bot</b>. First step: <b>n8n Form</b> → <b>On new n8n Form event</b>. Form Title: <code>Roast my spending</code>. Form Description: <code>Be honest. The bot will not be kind.</code> Add these elements, all required:</p><ul><li><b>Your name</b>: Text Input</li><li><b>What did you spend on today?</b>: Textarea</li><li><b>Total spent today</b>: Number</li><li><b>Your email</b>: Email</li></ul><p>Leave Respond When on its default; the Form Ending node at the end takes care of the result page.</p>'},
+  {k:'d2',t:'Write the roast prompt',n:'Basic LLM Chain',d:'<p>Add <b>Basic LLM Chain</b>, Source for Prompt: <b>Define below</b>, and paste:</p>',c:["You are a witty Indian college senior roasting a junior's spending. Be funny and sharp, but kind underneath: no jokes about looks, family, caste, religion, gender or how much money someone's family has. A little Hinglish is fine.\n\nName: {{ $json['Your name'] }}\nSpent today: ₹{{ $json['Total spent today'] }}\nOn: {{ $json['What did you spend on today?'] }}\n\nWrite exactly 4 short roast lines about their actual purchases. Then one final line that starts with \"Real talk:\" and gives one useful money tip based on what they bought. No hashtags, no emojis."],tip:'Live idea: let the class vote on a personality. Strict mom, Bollywood villain, cricket commentator. Change one line of the prompt and run again.'},
+  {k:'d3',t:'Attach Groq',n:'Groq Chat Model',d:'<p>Click the chain\'s <b>Model</b> + → <b>Groq Chat Model</b>, pick your credential and the model <code>openai/gpt-oss-120b</code> (the bigger model writes better jokes). Options → Add Option → <b>Sampling Temperature</b> <code>0.9</code> for more creative roasts.</p>'},
+  {k:'d4',t:'Email the roast',n:'Gmail',d:'<p>Add <b>Gmail</b> → <b>Send a message</b>, Email Type: Text, Append n8n Attribution off. The chain\'s output is in <code>$json.text</code>; the email address comes from the form, so we reach back to that node by name.</p>',c:["To:       {{ $('On form submission').item.json['Your email'] }}","Subject:  Your spending roast is ready, {{ $('On form submission').item.json['Your name'] }}","Message:  {{ $json.text }}"]},
+  {k:'d5',t:'Show the roast on screen',n:'n8n Form',d:'<p>Add <b>n8n Form</b> → Page Type: <b>Form Ending</b>. On n8n Form Submission: <b>Show Text</b>. Text:</p>',c:["<h2>Verdict for {{ $('On form submission').item.json['Your name'] }}</h2>\n<p style=\"white-space: pre-line\">{{ $('Basic LLM Chain').item.json.text }}</p>\n<p>A copy is in your inbox.</p>"]},
+  {k:'d6',t:'Test, publish, roast-off',d:'<p>Click <b>Execute</b>, fill the form, and the roast appears in about ten seconds. Then <b>Publish</b>, copy the form\'s <b>Production URL</b> and drop it in the Meet chat. Everyone roasts their own day; the chat votes for the best one.</p>'}]}],
+ lvl:['Log every roast to a Sheet and build a weekly "most roasted" leaderboard','Connect it to Build 01: roast your whole week from the Expense Tracker sheet','Swap the Form for a Gmail Trigger so you can roast by replying to an email']}];
+let bSel=Math.max(0,B.findIndex(b=>'#'+b.id===location.hash));
+const drawB=()=>{
+ $('#btabs').innerHTML=B.map((b,i)=>`<button class="tab" role="tab" aria-selected="${i===bSel}" data-i="${i}" id="tab${i}">${b.tab}</button>`).join('');
+ const b=B[bSel];
+ $('#bpanel').setAttribute('aria-labelledby','tab'+bSel);
+ $('#bpanel').innerHTML=`<div class="bhead"><div><h3 style="font-size:32px">${b.title}</h3><p class="lead">${b.lead}</p></div><span class="pill">${b.time}</span></div>`+
+ b.parts.map(p=>`<div class="part"><h3>${p.h}<span>${p.sub}</span></h3><div class="mini grid-bg"><div class="flow"></div></div><ol class="steps">${p.steps.map(s=>stepHTML(s,b.id+s.k)).join('')}</ol>${impHTML(p.json)}</div>`).join('')+
+ `<div class="lvl box"><h3>Level up</h3><ul>${b.lvl.map(l=>`<li>${l}</li>`).join('')}</ul></div>`;
+ // rebuild mini diagrams as real buttons
+ document.querySelectorAll('#bpanel .part').forEach((pe,pi)=>{const p=b.parts[pi];pe.querySelector('.flow').innerHTML=p.nodes.map((n,i)=>(i?'<div class="wire"></div>':'')+nodeHTML(n,'button',`type="button" data-go="${b.id}${n.k}" aria-label="Go to step: ${n.l}"`)).join('');
+  p.nodes.forEach(n=>{if(store[b.id+n.k]){const el=pe.querySelector(`[data-go="${b.id}${n.k}"] .nb`);el&&el.classList.add('done')}})});
+};
+$('#btabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;bSel=+t.dataset.i;drawB();history.replaceState(null,'','#'+B[bSel].id)});
+$('#btabs').addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft'].includes(e.key))return;bSel=(bSel+(e.key==='ArrowRight'?1:B.length-1))%B.length;drawB();$('#tab'+bSel).focus()});
+$('#bpanel').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const s=document.getElementById(g.dataset.go);if(s){s.scrollIntoView({block:'center'});s.classList.remove('flash');void s.offsetWidth;s.classList.add('flash')}});
+drawB();
+if(location.hash&&B.some(b=>'#'+b.id===location.hash))setTimeout(()=>$('#builds').scrollIntoView(),50);
+
+/* checkboxes + copy (delegated) */
+document.addEventListener('change',e=>{const c=e.target.closest('input[data-id]');if(!c)return;store[c.dataset.id]=c.checked;save();c.closest('.step').classList.toggle('ok',c.checked);progSetup();
+ const go=document.querySelector(`[data-go="${c.dataset.id}"] .nb`);if(go)go.classList.toggle('done',c.checked)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const txt=b.previousElementSibling.textContent;
+ try{await navigator.clipboard.writeText(txt);b.textContent='Copied';b.classList.add('done')}catch(err){const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);b.textContent='Press Ctrl+C'}
+ setTimeout(()=>{b.textContent='Copy';b.classList.remove('done')},1600)});
+
+/* faq */
+const faq=[
+ ['The form keeps spinning after I submit','The Form Ending node must be the last step and every path must reach it. If it still spins, open the trigger\'s options and check that it waits for the workflow to finish rather than responding immediately.'],
+ ['An expression shows undefined or turns red','The field name must match the form label exactly, including spaces, capitals and the question mark. Drag the field from the input panel instead of typing it. Use brackets for names with spaces: <code>$json[\'Due date\']</code>.'],
+ ['Groq says rate limit (429)','Free keys have per-minute and per-day limits per model. Wait a minute, or switch to another model in the Groq dropdown, such as <code>openai/gpt-oss-20b</code>.'],
+ ['Google sign-in is blocked','College Google accounts often block third-party apps. Use a personal Gmail account for the credential.'],
+ ['My Production URL gives a 404','The workflow is not published. Click Publish at the top right. The Test URL only works while Execute is listening.'],
+ ['The reminder came at the wrong time','Set the workflow timezone: workflow menu → Settings → Timezone → Asia/Kolkata, then publish again.'],
+ ['The RSS trigger keeps spinning on Fetch Test Event','Some feeds respond slowly or block servers. Stop listening and try the Google News search URL from Build 02, which worked instantly in testing.'],
+ ['A model from these steps is missing in Groq','Groq retires models often; in testing the Llama models were gone. Pick an <code>openai/gpt-oss</code> or <code>qwen</code> model from the dropdown instead.'],
+ ['My Gmail or Sheets node still asks me to sign in','Gmail and Sheets use separate Google credentials. Click Sign in with Google once in each kind of node.'],
+ ['Will I run out of executions?','The trial has 1,000, and only live runs of published workflows count. In our dry run, a dozen test runs with Execute left the counter at 0. An hourly poll that finds nothing new uses none either.']];
+$('#faq').innerHTML=faq.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+
+/* ideas */
+const ideas=[['Class schedule to calendar','A sheet of your timetable becomes Google Calendar events with reminders.'],['Lecture notes summariser','Drop a PDF in a Drive folder and get a Groq summary and 5 quiz questions by email.'],['Mess menu notifier','Every morning, read the hostel menu sheet and send today\'s meals.'],['Birthday wisher','A sheet of friends\' birthdays and a Groq-written message, sent at midnight.'],['LinkedIn post drafter','Fill a form with what you learned this week; get a ready-to-edit post back.'],['Attendance guard','Track classes attended and get warned before you fall below 75%.']];
+$('#ideas').innerHTML=ideas.map(i=>`<div><b>${i[0]}</b>${i[1]}</div>`).join('');
+
+/* nav highlight */
+const links=[...document.querySelectorAll('#nav a')];
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}})},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('main section').forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
